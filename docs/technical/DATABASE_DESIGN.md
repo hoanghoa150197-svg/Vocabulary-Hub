@@ -1,0 +1,3 @@
+# V1.5 — Thiết kế, chưa triển khai
+Một Supabase Project đề xuất; tiền tố vh_. 23 bảng: vh_profiles, vh_user_settings, vh_repositories, vh_topics, vh_items, vh_lessons, vh_lesson_items, vh_vocabularies, vh_collocations, vh_examples, vh_sentence_items, vh_shadowing_sentences, vh_shadowing_words, vh_memory_items, vh_srs_cycles, vh_srs_reviews, vh_review_history, vh_share_links, vh_lesson_revisions, vh_import_jobs, vh_export_jobs, vh_change_history, vh_operations.
+UUID ổn định, khóa ngoại kết hợp chủ sở hữu/kho, RLS toàn bảng riêng tư, giao dịch cho import/SRS, version cho đồng bộ, xóa mềm. Kiểm tra Supabase đang hoạt động trước migration. Chưa tạo SQL; xem đặc tả V1.5 trong cuộc trò chuyện.

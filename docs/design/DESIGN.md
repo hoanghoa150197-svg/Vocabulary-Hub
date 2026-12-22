@@ -1,0 +1,2 @@
+# Precision Workspace V1.7 / V0.1
+Data-first, hai sidebar có thể thu gọn, bảng chính, thanh công cụ gọn, detail drawer. Light/dark, responsive. Màu chính #2563EB; nền #F7F8FA; văn bản #172033; viền #E0E5ED. Hệ khoảng cách 4/8/12/16/24/32. Cột chính và tiêu đề sticky. Mở rộng nội dung dựa trên đo scrollHeight/clientHeight, không dựa vào độ dài ký tự. Không làm gián đoạn IME trong ô tìm kiếm. Tham khảo định hướng Astryx, shadcn/ui, Impeccable, Taste Skill; không sử dụng mã nguồn trực tiếp. Prototype chưa có editor.

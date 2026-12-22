@@ -1,0 +1,2 @@
+# Supabase chung – chỉ kiểm tra trước
+Không tạo project mới, không chạy lại SQL nếu đã có bảng và RPC tương thích. schema-check.sql là bản truy vấn chỉ đọc từ Sentence Studio. schema-new-only.sql là bản tạo mới được giữ nguyên từ Sentence Studio và tự dừng khi phát hiện bảng/RPC cũ. Cần kiểm tra chính sách RLS thực tế, quyền EXECUTE RPC và UNIQUE(user_id,app_id). Không có migration 23 bảng V1.5 trong bản này. Cấu hình hiện tại dùng snapshot Schema 4, APP_ID vocabulary_hub_v1. Public lesson API ở V0.8 cần thiết kế backend riêng không công khai snapshot cá nhân.

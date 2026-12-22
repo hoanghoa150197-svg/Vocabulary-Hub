@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {generate,parseGlossary} from '../src/language-tools.mjs';
+assert.match((await generate('wake up','en')).phon,/wˈ?eɪk/);assert.equal((await generate('zzzzunknownword','en')).phon,'');assert.equal((await generate('中文','en')).phon,'');assert.equal(parseGlossary('工作\tCông tác').get('工作'),'Công tác');assert.throws(()=>parseGlossary('工作\tCông tác\n工作\tKhác'));console.log('PASS: local IPA, missing words, exact Han-Viet glossary, duplicate glossary rejection');

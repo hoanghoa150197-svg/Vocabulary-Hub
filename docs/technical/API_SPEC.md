@@ -1,0 +1,2 @@
+# V1.6 — Thiết kế, chưa triển khai
+Metadata chung: schema_version, adapter_version, adapter, repository_type, language, lesson_id, title, content_version, updated_at, item_count, items. Link công khai cố định từng bài; chỉ trả trường được phép. 6 adapter: word-en, word-cn, sentence, shadow-en, shadow-cn, memory. Các cấu trúc cụ thể cần kiểm chứng với mã nguồn chính xác trước khi tích hợp. Connector tải snapshot, đối chiếu ID, bảo toàn tiến độ; không thay thế bài cũ bằng hàm import có reset, không sửa giữa lượt. Chưa có endpoint thật.

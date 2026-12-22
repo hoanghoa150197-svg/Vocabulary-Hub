@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+global.window=global;require('../src/transfer.js');const T=VHTransfer;
+const text=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
+const H=vm.runInThisContext(text.slice(text.indexOf('function deletionPlan('),text.indexOf('function records('))+'\n;({deletionPlan,purgeItems,purgeTopic,purgeLesson})');
+const configs=['vocab|en','vocab|zh','sentence|en','sentence|zh','shadow|en','shadow|zh','shadow|en:words','shadow|zh:words','memory|en','memory|zh','memory|general'];
+for(const config of configs){const [key,tab='sentences']=config.split(':');const d=T.blank();d.topics.push({id:'p',key,name:'Parent',parent:null},{id:'t',key,name:'Child',parent:'p'},{id:'keep',key,name:'Other',parent:null});
+ d.items.push({id:'a',key,tab,word:'topic item',topicId:'t',ownerLessonId:null},{id:'b',key,tab,word:'lesson item',ownerLessonId:'l'},{id:'c',key,tab,word:'other topic',topicId:'keep',ownerLessonId:null},{id:'old',key,tab,word:'legacy item'},{id:'oldTrash',key,tab,word:'old deleted',deleted:true});
+ d.lessons.push({id:'l',key,name:'First',items:['a','b','c','old']},{id:'l2',key,name:'Second',items:['a','b','c']});T.validate(d);
+ assert.deepEqual(H.deletionPlan(d,['a','b','old'],'l'),{global:['b'],detach:['a','old'],unknown:['old']});
+ assert.deepEqual(H.deletionPlan(d,['old'],'l',true).global,['old']);assert.deepEqual(H.deletionPlan(d,['b'],'l2').detach,['b']);
+ let dd=structuredClone(d);H.purgeTopic(dd,'p');assert.deepEqual(dd.topics.map(x=>x.id),['keep']);assert.equal(dd.items.some(x=>x.id==='a'),false);assert.equal(dd.lessons.some(l=>l.items.includes('a')),false);assert.equal(dd.items.some(x=>x.id==='oldTrash'),true);T.validate(dd);
+ dd=structuredClone(d);H.purgeLesson(dd,'l');assert.equal(dd.items.some(x=>x.id==='b'),false);assert.deepEqual(dd.lessons[0].items,['a','c']);assert.equal(dd.items.some(x=>x.id==='old'),true);T.validate(dd);
+ dd=structuredClone(d);H.purgeItems(dd,['c']);assert.equal(dd.lessons.some(l=>l.items.includes('c')),false);T.validate(dd);
+ let n=0;const makeId=()=>`new-${++n}`;const pkg=T.packageLessons(d,['l'],true),merged=T.merge(T.blank(),pkg,makeId,true).data;assert.equal(merged.items.find(x=>x.word==='lesson item').ownerLessonId,merged.lessons[0].id);T.validate(merged);
+ const other=T.packageLessons(d,['l2']);assert.equal(other.data.items.find(x=>x.id==='b').ownerLessonId,null);T.validate(other.data);
+}
+const d=T.blank(),key='vocab|en';d.items.push({id:'w',key,tab:'sentences',word:'work',ownerLessonId:null});d.collocations.push({id:'c',vocabularyId:'w',text:'work hard'});d.examples.push({id:'e',vocabularyId:'w',collocationId:'c',text:'work hard'});d.srsCycles.push({id:'cy',itemId:'w',status:'active',startDate:'2026-12-20',intervals:[1,3,5,7,12,30]});d.srsCycles[0].intervals.forEach((x,i)=>d.srsReviews.push({id:'r'+i,cycleId:'cy',number:i+1,intervalDays:x,dueDate:new Date(Date.parse('2026-12-20')+x*86400000).toISOString().slice(0,10),status:'pending'}));d.reviewHistory.push({id:'h',operationId:'op',reviewId:'r0',itemId:'w',result:'forgotten'});T.validate(d);H.purgeItems(d,['w']);for(const k of ['items','collocations','examples','srsCycles','srsReviews','reviewHistory'])assert.equal(d[k].length,0);T.validate(d);
+const shadow=T.blank();shadow.items.push({id:'s',key:'shadow|en',tab:'sentences',word:'hello'},{id:'w',key:'shadow|en',tab:'words',word:'hello',contextSentenceId:'s'});H.purgeItems(shadow,['s']);assert.equal(shadow.items[0].contextSentenceId,null);T.validate(shadow);
+console.log('PASS: 11 table configurations, legacy ambiguity, recursive folder deletion, SRS/collocations/examples, Shadowing context, JSON remapping');
